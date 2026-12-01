@@ -127,18 +127,33 @@
                 <input type="checkbox" id="edit-working" name="working"><label for="edit-working">稼働した日</label>
             </div>
             <div class="row">
-                <div class="field">
-                    <label for="edit-start">業務開始</label>
-                    <input type="time" id="edit-start" name="start" required>
-                </div>
-                <div class="field">
-                    <label for="edit-end">業務終了</label>
-                    <input type="time" id="edit-end" name="end" required>
-                </div>
-                <div class="field">
-                    <label for="edit-break">休憩時間</label>
+                <fieldset class="time">
+                    <legend>業務開始</legend>
+                    <label for="edit-start-hour" class="visually-hidden">業務開始の時</label>
+                    <select id="edit-start-hour" name="start-hour"></select>
+                    <span aria-hidden="true">:</span>
+                    <label for="edit-start-minute" class="visually-hidden">業務開始の分</label>
+                    <select id="edit-start-minute" name="start-minute"></select>
+                    <label for="edit-start-typed" class="visually-hidden">業務開始の分（0〜59 を入力）</label>
+                    <input type="text" id="edit-start-typed" name="start-typed" class="typed" inputmode="numeric" autocomplete="off" placeholder="0〜59" enterkeyhint="done" hidden>
+                </fieldset>
+                <fieldset class="time">
+                    <legend>業務終了</legend>
+                    <label for="edit-end-hour" class="visually-hidden">業務終了の時</label>
+                    <select id="edit-end-hour" name="end-hour"></select>
+                    <span aria-hidden="true">:</span>
+                    <label for="edit-end-minute" class="visually-hidden">業務終了の分</label>
+                    <select id="edit-end-minute" name="end-minute"></select>
+                    <label for="edit-end-typed" class="visually-hidden">業務終了の分（0〜59 を入力）</label>
+                    <input type="text" id="edit-end-typed" name="end-typed" class="typed" inputmode="numeric" autocomplete="off" placeholder="0〜59" enterkeyhint="done" hidden>
+                </fieldset>
+                <fieldset class="time">
+                    <legend>休憩時間</legend>
+                    <label for="edit-break" class="visually-hidden">休憩時間</label>
                     <select id="edit-break" name="break"></select>
-                </div>
+                    <label for="edit-break-typed" class="visually-hidden">休憩時間（分で入力）</label>
+                    <input type="text" id="edit-break-typed" name="break-typed" class="typed" inputmode="numeric" autocomplete="off" placeholder="分" enterkeyhint="done" hidden>
+                </fieldset>
             </div>
             <div class="field">
                 <label for="edit-summary">実施概要</label>
@@ -146,6 +161,16 @@
                 <datalist id="summaries"></datalist>
             </div>
             <p id="edit-total" class="hint"></p>
+            <div class="field step">
+                <label for="edit-step">分のきざみ</label>
+                <select id="edit-step" name="step">
+                    <option value="5">5分</option>
+                    <option value="10">10分</option>
+                    <option value="15">15分</option>
+                    <option value="30">30分</option>
+                </select>
+                <p class="hint" id="edit-step-help">時刻と休憩のプルダウンに並べる間隔です。それ以外の分は「手入力…」から入れられます。</p>
+            </div>
             <div class="dialog-actions">
                 <button type="submit" value="cancel" formnovalidate>キャンセル</button>
                 <button type="submit" value="save" class="primary">保存</button>

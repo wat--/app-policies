@@ -1,6 +1,6 @@
 // 作業実績 Web 版。iPhone・iPad アプリが Google ドライブに作ったスプレッドシートを読み、PDF の出力と記録の修正を行う。
 import {
-  WEEKDAYS_JA, addMonths, cell, dayKey, frequentSummaries, minutes, monthDays, monthFromTab, monthKey, pad2,
+  WEEKDAYS_JA, addMonths, cell, dayKey, frequentSummaries, monthDays, monthFromTab, monthKey, pad2,
   parseHeader, parseInvoice, parseReport, rowOf, rowRange, rowValues, timeText, weekdayIndex, workedMinutes,
 } from './layout.js';
 import { buildInvoice, buildReport, renderInvoice, renderReport } from './pdf.js';
@@ -10,7 +10,10 @@ const CLIENT_ID = '858656674872-2167l0bd0s1j3b12o1hrpm30btnvljhg.apps.googleuser
 const SCOPE = 'https://www.googleapis.com/auth/drive.file';
 const TOKEN_KEY = 'workReportToken';
 const SHEETS = 'https://sheets.googleapis.com/v4/spreadsheets';
-const BREAK_CHOICES = [0, 15, 30, 45, 60, 90, 120];
+// 時刻と休憩のプルダウンに並べる分のきざみ（このブラウザに覚えておく）
+const STEP_KEY = 'workReportMinuteStep';
+const STEPS = [5, 10, 15, 30];
+const MANUAL = 'manual';
 
 const $ = (id) => document.getElementById(id);
 const today = (() => {
@@ -281,19 +284,78 @@ async function download(kinds) {
 
 // ---- 記録の修正 ----
 
-const timeValue = (total) => `${pad2(Math.floor(total / 60) % 24)}:${pad2(total % 60)}`;
+function minuteStep() {
+  let saved = null;
+  try { saved = Number(localStorage.getItem(STEP_KEY)); } catch { /* 保存できない設定のブラウザでは既定値を使う */ }
+  return STEPS.includes(saved) ? saved : 10;
+}
+
+const range = (last, step) => Array.from({ length: Math.floor(last / step) + 1 }, (_, i) => i * step);
+
+// プルダウンで選ぶ分。きざみどおりの値を並べ、それ以外は「手入力…」で入力欄に替えて 1 分単位で入れる
+const MINUTE_FIELDS = [
+  { select: 'edit-start-minute', typed: 'edit-start-typed', last: 59, max: 59, label: pad2 },
+  { select: 'edit-end-minute', typed: 'edit-end-typed', last: 59, max: 59, label: pad2 },
+  { select: 'edit-break', typed: 'edit-break-typed', last: 120, max: 12 * 60, label: timeText },
+];
+
+function fillMinutes(field, current) {
+  const select = $(field.select);
+  const steps = range(field.last, minuteStep());
+  const values = steps.includes(current) ? steps : [...steps, current].sort((a, b) => a - b);
+  select.replaceChildren(...values.map((value) => new Option(field.label(value), String(value))), new Option('手入力…', MANUAL));
+  select.value = String(current);
+  select.dataset.current = String(current);
+}
+
+function startTyping(field) {
+  const select = $(field.select);
+  const typed = $(field.typed);
+  select.hidden = true;
+  typed.hidden = false;
+  typed.value = '';
+  typed.setCustomValidity('');
+  typed.focus();
+}
+
+/** 入力欄の内容を確定してプルダウンに戻す。読めない値のときは元の値のままにする */
+function finishTyping(field) {
+  const select = $(field.select);
+  const typed = $(field.typed);
+  if (typed.hidden) return;
+  // 全角の数字で入ってきても読めるようにする
+  const text = typed.value.normalize('NFKC').trim();
+  const value = /^\d+$/.test(text) ? Number(text) : null;
+  if (text !== '' && (value === null || value > field.max)) {
+    typed.setCustomValidity(`0〜${field.max} の数字で入力してください。`);
+    typed.reportValidity();
+    return;
+  }
+  typed.setCustomValidity('');
+  typed.hidden = true;
+  select.hidden = false;
+  fillMinutes(field, value ?? Number(select.dataset.current));
+  refreshEditor();
+}
+
+function setTime(key, total) {
+  $(`edit-${key}-hour`).value = String(Math.floor(total / 60) % 24);
+  fillMinutes(MINUTE_FIELDS.find((field) => field.select === `edit-${key}-minute`), total % 60);
+}
 
 function formEntry() {
   if (!$('edit-working').checked) return null;
-  const start = minutes($('edit-start').value);
-  const end = minutes($('edit-end').value);
-  if (start === null || end === null) return null;
-  return { start, end, breakMinutes: Number($('edit-break').value), summary: $('edit-summary').value.trim() };
+  const numbers = ['edit-start-hour', 'edit-start-minute', 'edit-end-hour', 'edit-end-minute', 'edit-break'].map((id) => Number($(id).value));
+  // 「手入力…」を選んで入力している途中
+  if (numbers.some((value) => !Number.isInteger(value))) return null;
+  const [startHour, startMinute, endHour, endMinute, breakMinutes] = numbers;
+  return { start: startHour * 60 + startMinute, end: endHour * 60 + endMinute, breakMinutes, summary: $('edit-summary').value.trim() };
 }
 
 function refreshEditor() {
   const working = $('edit-working').checked;
-  for (const id of ['edit-start', 'edit-end', 'edit-break', 'edit-summary']) $(id).disabled = !working;
+  const controls = ['edit-start-hour', 'edit-end-hour', 'edit-summary', ...MINUTE_FIELDS.flatMap((field) => [field.select, field.typed])];
+  for (const id of controls) $(id).disabled = !working;
   const entry = formEntry();
   $('edit-total').textContent = entry ? `合計 ${timeText(workedMinutes(entry))}` : working ? '' : 'この日は「稼働なし」として保存します。';
 }
@@ -312,11 +374,14 @@ function openEditor(d) {
 
   $('edit-title').textContent = `${d.month}月${d.day}日(${WEEKDAYS_JA[weekdayIndex(d)]})`;
   $('edit-working').checked = true;
-  $('edit-start').value = timeValue(initial.start);
-  $('edit-end').value = timeValue(initial.end);
-  const breaks = BREAK_CHOICES.includes(initial.breakMinutes) ? BREAK_CHOICES : [...BREAK_CHOICES, initial.breakMinutes].sort((a, b) => a - b);
-  $('edit-break').replaceChildren(...breaks.map((value) => new Option(timeText(value), String(value))));
-  $('edit-break').value = String(initial.breakMinutes);
+  for (const field of MINUTE_FIELDS) {
+    $(field.typed).hidden = true;
+    $(field.select).hidden = false;
+  }
+  $('edit-step').value = String(minuteStep());
+  setTime('start', initial.start);
+  setTime('end', initial.end);
+  fillMinutes(MINUTE_FIELDS[2], initial.breakMinutes);
   $('edit-summary').value = initial.summary;
   const all = [...state.report.entries()].flatMap(([name, grid]) => {
     const ym = monthFromTab(name);
@@ -369,10 +434,47 @@ $('download-both').addEventListener('click', () => download(['report', 'invoice'
 $('download-report').addEventListener('click', () => download(['report']));
 $('download-invoice').addEventListener('click', () => download(['invoice']));
 
+for (const id of ['edit-start-hour', 'edit-end-hour']) {
+  $(id).replaceChildren(...range(23, 1).map((hour) => new Option(String(hour), String(hour))));
+}
+for (const field of MINUTE_FIELDS) {
+  $(field.select).addEventListener('change', () => {
+    if ($(field.select).value === MANUAL) startTyping(field);
+    else $(field.select).dataset.current = $(field.select).value;
+  });
+  $(field.typed).addEventListener('input', () => $(field.typed).setCustomValidity(''));
+  $(field.typed).addEventListener('blur', (event) => {
+    // 「保存」「キャンセル」へ移るときは、ボタンの処理に任せる（保存は送信の前に確定する）
+    if (event.relatedTarget?.type !== 'submit') finishTyping(field);
+  });
+}
+$('edit-step').addEventListener('change', () => {
+  try { localStorage.setItem(STEP_KEY, $('edit-step').value); } catch { /* 覚えられなくても、この画面では使える */ }
+  for (const field of MINUTE_FIELDS) {
+    if ($(field.typed).hidden) fillMinutes(field, Number($(field.select).dataset.current));
+  }
+});
 $('edit-form').addEventListener('input', refreshEditor);
 $('edit-form').addEventListener('keydown', (event) => {
+  if (event.key !== 'Enter') return;
   // 日本語入力の変換を確定する Enter で、保存されてしまわないようにする
-  if (event.key === 'Enter' && (event.isComposing || event.keyCode === 229)) event.preventDefault();
+  if (event.isComposing || event.keyCode === 229) {
+    event.preventDefault();
+    return;
+  }
+  // 分を手入力している途中の Enter は、保存ではなく入力の確定にする
+  const field = MINUTE_FIELDS.find((item) => $(item.typed) === event.target);
+  if (field) {
+    event.preventDefault();
+    finishTyping(field);
+    if ($(field.typed).hidden) $(field.select).focus();
+  }
+});
+$('edit-form').addEventListener('submit', (event) => {
+  // 手入力の途中で「保存」を押したときは、先に入力を確定する。読めない値なら保存しない
+  if (event.submitter?.value !== 'save') return;
+  for (const field of MINUTE_FIELDS) finishTyping(field);
+  if (MINUTE_FIELDS.some((field) => !$(field.typed).hidden)) event.preventDefault();
 });
 $('edit').addEventListener('close', () => {
   const action = $('edit').returnValue;

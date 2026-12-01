@@ -102,6 +102,15 @@ legend { padding: 0; margin-bottom: 4px; font-size: 0.85rem; color: var(--muted)
 .field.inline { display: flex; gap: 8px; align-items: center; }
 .field.inline > label { font-size: 1rem; color: var(--text); }
 .row { display: flex; flex-wrap: wrap; gap: 12px; }
+/* 時刻は時と分のプルダウン。「手入力…」を選ぶと、分のプルダウンが入力欄に替わる */
+fieldset.time { flex-wrap: nowrap; gap: 4px; }
+fieldset.time legend { float: none; }
+fieldset.time select, fieldset.time .typed { padding-inline: 10px; }
+/* プルダウンと入力欄を同じ幅にして、切り替えで下のボタンが動かないようにする */
+fieldset.time select:not([id$="-hour"]), fieldset.time .typed { inline-size: 6.5em; }
+#edit-total { min-block-size: 1.7em; }
+fieldset.time :user-invalid { border-color: var(--danger); }
+.field.step { margin-top: 4px; justify-items: start; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 12px; }
 
 #preview { inline-size: 100%; block-size: min(78vh, 1000px); border: 1px solid var(--line); border-radius: 12px; background: #fff; }
