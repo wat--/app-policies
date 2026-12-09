@@ -42,13 +42,13 @@ description: 個人開発したiOSアプリをApp Storeに複数本リリース�
 
 | アプリ | 概要 | ダウンロード傾向 |
 |---|---|---|
-| [暦変換AI](https://apps.apple.com/jp/app/id6756545072)（[開発秘話](/2025/12/17/app-koyomi-ai.html)） | 西暦・和暦変換＋AIコメント | 少ない |
-| [スマート食材リスト](https://apps.apple.com/jp/app/id6757102546)（[開発秘話](/2026/01/16/app-smart-shopping-list.html)） | レシピからAIが買い出しリスト生成 | 少ない |
-| [ボードゲームAI](https://apps.apple.com/jp/app/boardgameai/id6759185448)（[開発秘話](/2026/03/03/app-boardgame-ai.html)） | オセロ・将棋・チェスのAI対戦＋対人戦 | 少ない |
-| [スマホで麻雀](https://apps.apple.com/jp/app/id6761806803)（[開発秘話](/2026/04/23/app-localmahjong.html)） | iOS端末ホストでAndroid・PCから参加可能 | 3番手 |
-| [野鳥鳴き声サーチ](https://apps.apple.com/jp/app/id6761675286)（[開発秘話](/2026/04/11/app-wild-bird-voice-search.html)） | 鳴き声AIで野鳥を判定・図鑑機能あり | 稼ぎ頭 |
-| [熊よけベル](https://apps.apple.com/jp/app/id6746488878)（[開発秘話](/2026/05/14/app-kumasuzu.html)） | 熊よけ音・歩数計・モーション自動起動 | 2番手 |
-| [スマートページメモ](https://apps.apple.com/app/スマートページメモ/id6777717545)（[開発秘話](/2026/06/11/app-smart-page-memo.html)） | Webページ保存・オフライン読書・AI要約 | 少ない |
+| [暦変換AI](https://apps.apple.com/jp/app/id6756545072)（[開発秘話](/blog/2025/12/17/app-koyomi-ai/)） | 西暦・和暦変換＋AIコメント | 少ない |
+| [スマート食材リスト](https://apps.apple.com/jp/app/id6757102546)（[開発秘話](/blog/2026/01/16/app-smart-shopping-list/)） | レシピからAIが買い出しリスト生成 | 少ない |
+| [ボードゲームAI](https://apps.apple.com/jp/app/boardgameai/id6759185448)（[開発秘話](/blog/2026/03/03/app-boardgame-ai/)） | オセロ・将棋・チェスのAI対戦＋対人戦 | 少ない |
+| [スマホで麻雀](https://apps.apple.com/jp/app/id6761806803)（[開発秘話](/blog/2026/04/23/app-localmahjong/)） | iOS端末ホストでAndroid・PCから参加可能 | 3番手 |
+| [野鳥鳴き声サーチ](https://apps.apple.com/jp/app/id6761675286)（[開発秘話](/blog/2026/04/11/app-wild-bird-voice-search/)） | 鳴き声AIで野鳥を判定・図鑑機能あり | 稼ぎ頭 |
+| [熊よけベル](https://apps.apple.com/jp/app/id6746488878)（[開発秘話](/blog/2026/05/14/app-kumasuzu/)） | 熊よけ音・歩数計・モーション自動起動 | 2番手 |
+| [スマートページメモ](https://apps.apple.com/app/スマートページメモ/id6777717545)（[開発秘話](/blog/2026/06/11/app-smart-page-memo/)） | Webページ保存・オフライン読書・AI要約 | 少ない |
 
 アプリ内広告収益は現在**月1,700円程度**です。年間換算すると約20,400円になり、Apple Developer Programの年会費（約15,000円）はなんとか回収できる水準になってきました。
 
@@ -60,7 +60,7 @@ description: 個人開発したiOSアプリをApp Storeに複数本リリース�
 
 このアプリが伸びた理由を振り返ると、「自分が本当に欲しくて作った」という点が大きいと思っています。趣味で野鳥を撮影していて、鳴き声から種類を調べられるアプリを探したのですが、自分が使いたいと思えるものが見つかりませんでした。オフラインで動く、日本の野鳥に特化している、図鑑として記録できる——こうした条件を全部満たすものを作った結果、同じニーズを持つ人に届いたのだと思います。
 
-技術的にはBirdNET V3.0というAIモデルを使っており、日本の野鳥284種に絞り込んでFP16最適化したモデルをオンデバイスで動かしています。実装の詳細は[野鳥鳴き声サーチのAIモデルについて](/2026/06/17/bird-voice-search-tech.html)に書きました。
+技術的にはBirdNET V3.0というAIモデルを使っており、日本の野鳥284種に絞り込んでFP16最適化したモデルをオンデバイスで動かしています。実装の詳細は[野鳥鳴き声サーチのAIモデルについて](/blog/2026/06/17/bird-voice-search-tech/)に書きました。
 
 2番手は最近リリースした**熊よけベル**です。登山・ハイキングの趣味と重なる実用アプリで、モーションセンサーで歩行を検知して自動起動する機能が好評のようです。
 
@@ -86,7 +86,7 @@ description: 個人開発したiOSアプリをApp Storeに複数本リリース�
 
 Xcodeは主にシミュレーター確認・審査申請に使っています。2026年5月頃にXcodeのCoding IntelligenceがAgentモードに対応してから使いやすくなり、今はXcodeをメインにしています。
 
-外出先でのアイデア整理や軽い修正はiPhoneのClaude Codeで行い、GitHubに直接プッシュしています。この開発フローの詳細は[iPhoneのClaude CodeでiOSアプリを開発する](/2026/05/31/iphone-claude-code-dev.html)にまとめました。
+外出先でのアイデア整理や軽い修正はiPhoneのClaude Codeで行い、GitHubに直接プッシュしています。この開発フローの詳細は[iPhoneのClaude CodeでiOSアプリを開発する](/blog/2026/05/31/iphone-claude-code-dev/)にまとめました。
 
 ---
 
@@ -117,7 +117,7 @@ DUNSナンバーは取得に2〜3週間かかることがあり、その間は�
 | Mac mini M4（開発機） | 約94,800円〜 |
 | **月間広告収益** | **約1,700円** |
 
-Mac mini M4は開発機として購入しました。選んだ理由は価格・静音性・AIコーディング中心の作業スタイルとの相性です。詳しくは[Claude Codeで開発するためのMac mini M4環境](/2026/05/31/ios-dev-peripherals.html)に書いています。
+Mac mini M4は開発機として購入しました。選んだ理由は価格・静音性・AIコーディング中心の作業スタイルとの相性です。詳しくは[Claude Codeで開発するためのMac mini M4環境](/blog/2026/05/31/ios-dev-peripherals/)に書いています。
 
 現状でも年会費分はギリギリ回収できる計算で、アプリ数が増えて露出が増えれば、もう少し伸びる余地はあると思っています。
 

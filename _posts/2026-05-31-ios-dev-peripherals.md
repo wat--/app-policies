@@ -8,7 +8,7 @@ description: Claude Codeを使ったiOSアプリ開発に特化したMac mini M4
 
 iOSアプリを個人開発しています。開発環境のメイン機はMac mini M4で、AIコーディングツールであるClaude Codeを中心に作業しています。この記事では、Claude Codeを使った開発フローに合わせて周辺機器をどう選んだか、実際に使ってみてどうだったかを書きます。
 
-なお、Mac mini M4本体を選んだ理由については[App Storeにアプリをリリースしてみた【総集編】](/2026/05/31/appstore-release-all.html)に書いています。
+なお、Mac mini M4本体を選んだ理由については[App Storeにアプリをリリースしてみた【総集編】](/blog/2026/05/31/appstore-release-all/)に書いています。
 
 ## 目次
 
@@ -85,7 +85,7 @@ Mac mini M4の内蔵ストレージは256GBです。これだけだとローカ�
 
 Mac mini M4は常時起動で運用しています。Claude Codeによるビルドや処理は時間がかかることがあり、外出中にiPhoneからリモートデスクトップ（Chrome Remote Desktop）で接続して続きを確認したり、指示を追加したりすることがあります。
 
-iPhoneからClaude Codeを操作する具体的な方法は[iPhoneのClaude CodeでiOSアプリを開発する](/2026/05/31/iphone-claude-code-dev.html)に書きました。
+iPhoneからClaude Codeを操作する具体的な方法は[iPhoneのClaude CodeでiOSアプリを開発する](/blog/2026/05/31/iphone-claude-code-dev/)に書きました。
 
 Mac mini M4はほぼ無音で動きます。常時起動していてもファンの音が気にならないのは、集中して作業するうえでかなり助かっています。以前使っていたノートPCは重い処理をかけるとファンが唸り出していたので、その差は大きい。
 
