@@ -41,6 +41,7 @@ plugins:
 # 以下は出力に含めたくないファイル/ディレクトリ。
 exclude:
   - README.md
+  - CLAUDE.md
   - Gemfile
   - Gemfile.lock
   - .claude
