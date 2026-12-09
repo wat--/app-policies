@@ -1,5 +1,22 @@
 [
   {
+    "id": "hoscha",
+    "name": "ホスチャ",
+    "type": "ios",
+    "icon": "📡",
+    "description": "圏外の山小屋やキャンプ場でも、iPhone のインターネット共有で作った Wi-Fi の上で、近くの人とスマホだけでチャットできるアプリ。アプリが無い人もブラウザで参加できます。離れた人たちとリンクひとつで話せる「オンライン部屋」（最大 10 人、内容は端末で暗号化）もあります。",
+    "links": [
+      {
+        "label": "iOS以外のスマホ用アプリ",
+        "url": "apps/hoscha/download.html"
+      },
+      {
+        "label": "プライバシーポリシー",
+        "url": "apps/hoscha/privacy-policy.html"
+      }
+    ]
+  },
+  {
     "id": "local-ai-translate",
     "name": "ローカルAI翻訳",
     "type": "ios",
