@@ -17,6 +17,23 @@
     ]
   },
   {
+    "id": "sticky-memo",
+    "name": "スクショ付箋メモ",
+    "type": "ios",
+    "icon": "📝",
+    "description": "ふと思いついたことや明日書くメールの下書きを付箋に書いてボードに貼り、使い終わったらはがすメモアプリ。色は「いつ使うか」（今日・明日以降・いつか）を表し、スクリーンショットなどの画像を貼った付箋も作れます。付箋の内容は端末の中だけに保存されます。",
+    "links": [
+      {
+        "label": "アプリの紹介",
+        "url": "apps/sticky-memo/"
+      },
+      {
+        "label": "プライバシーポリシー",
+        "url": "apps/sticky-memo/privacy-policy.html"
+      }
+    ]
+  },
+  {
     "id": "local-ai-translate",
     "name": "ローカルAI翻訳",
     "type": "ios",
