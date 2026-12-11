@@ -51,6 +51,7 @@ description: 記事の概要（検索結果に表示される）
 - `生成AI` — LLM・AI関連の技術記事
 - `NPU` — NPUを使った推論環境の構築
 - `Windows` — Windows環境での手順まとめ
+- `Go` — Go 言語・Go のライブラリを使った検証
 
 ## AdSense 対応上の注意
 
