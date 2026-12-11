@@ -26,6 +26,7 @@ description: Go のプロセスの中で本物の Linux カーネルを動かす
 - [使いどころと、向かないこと](#使いどころと向かないこと)
 - [ライセンスの注意](#ライセンスの注意)
 - [まとめ](#まとめ)
+- [参考](#参考)
 
 ## go-linux とは
 
@@ -322,3 +323,7 @@ iOS アプリとして配る場合、ソースの公開が必要になる見込�
 - 配布するときは GPL に注意。自分の環境で動かす分には自由
 
 Go のコードの中に `uname` で `Linux aarch64` と返す環境があるのは、やはり不思議な感覚でした。まずはエージェントのサンドボックスとして、手元で使ってみるつもりです。
+
+## 参考
+
+- [goccy/go-linux（GitHub）](https://github.com/goccy/go-linux) — go-linux のリポジトリ。README に、対応する OS、`Config` の各項目、速さの目安、Windows での制限（Requirements）、ライセンス（License）がまとまっています。この記事では v0.1.1（Mac・iPhone）と、2026-12-11 時点の main（Windows）を使いました。
