@@ -14,7 +14,7 @@ layout: default
     <h1>{{ page.title }}</h1>
     <div class="article-meta">
       <span class="post-date">{{ page.date | date: "%Y年%m月%d日" }}</span>
-      {% comment %}読了時間: コードブロック（pre）と空白・改行を除いた文字数を 1 分 500 字で割る{% endcomment %}
+      {% comment %}読了時間: コードブロック（pre）と空白・改行を除いた文字数を 1 分 500 字で割り、5 分刻みに丸める（最小 5 分）{% endcomment %}
       {% assign rt_parts = content | split: '<pre' %}
       {% assign rt_text = rt_parts | first %}
       {% for rt_part in rt_parts offset: 1 %}
@@ -22,7 +22,8 @@ layout: default
         {% if rt_seg.size > 1 %}{% assign rt_text = rt_text | append: rt_seg.last %}{% endif %}
       {% endfor %}
       {% assign chars = rt_text | strip_html | strip_newlines | remove: ' ' | remove: '　' | size %}
-      {% assign reading_time = chars | divided_by: 500 | plus: 1 %}
+      {% assign reading_time = chars | plus: 1250 | divided_by: 2500 | times: 5 %}
+      {% if reading_time < 5 %}{% assign reading_time = 5 %}{% endif %}
       <span class="reading-time">読了 約{{ reading_time }}分</span>
       {% if page.tags %}
         {% for tag in page.tags %}
