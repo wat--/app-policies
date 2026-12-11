@@ -78,6 +78,7 @@ description: 記事の概要（検索結果に表示される）
 - **新しい記事を公開するときは、`_data/like-counters.yml` に未使用の `post-NN` を1行追加する。**
   - 例: `"/blog/2026/08/20/new-post/": post-20`
   - `_config.yml` に登録されていない記事はカウンターがなくても壊れず、自動的に localStorage のみのローカル表示にフォールバックする。
+  - counterapi.dev には `post-50` まで作成済み（2026-12-12 時点で `post-36` まで使用、次は `post-37`）。在庫の有無は `_data/like-counters.yml` ではなく、ダッシュボードか `https://api.counterapi.dev/v2/ws-team-1-5136/post-NN` で確かめる。
 - `post-NN` の在庫が尽きたら、[app.counterapi.dev](https://app.counterapi.dev/team/ws-team-1/counters) の workspace で新しい番号の counter をまとめて作成してから `_data/like-counters.yml` に追記する（counterapi.dev には新規カウンター作成 API がなく、ダッシュボードでの手動作成が必須）。
 - **workspace は Public Workspace に設定済み。** counterapi.dev はスコープを絞ったトークンを発行できず常に Full Access になり、ブラウザから直接 `Authorization` ヘッダーを送ると CORS でブロックされる（`Access-Control-Allow-Headers` に `Authorization` が含まれていないため）。そのため認証なしでアクセスできる Public Workspace 方式にしている。workspace を Private に戻すといいねボタンが機能しなくなるので注意。
 - counterapi.dev の GET エンドポイントは Cloudflare CDN で `max-age=14400`（4時間）キャッシュされる。JS 側は `?cb=<timestamp>` のキャッシュバスターを付けて回避している（`_layouts/post.html` の `apiUrl()` 参照）。
