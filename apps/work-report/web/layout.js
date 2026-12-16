@@ -72,7 +72,7 @@ export function timeText(total) {
   return `${Math.floor(total / 60)}:${pad2(total % 60)}`;
 }
 
-/** 終了が開始以前なら日をまたいだものとして数える（17:00〜0:00 = 7:00） */
+/** 終了は 24 時以降でも持てる（9:00〜25:00 = 16:00）。終了が開始以前なら日をまたいだものとして数える（17:00〜0:00 = 7:00） */
 export function workedMinutes(entry) {
   let span = entry.end - entry.start;
   if (span <= 0) span += 24 * 60;
@@ -97,7 +97,7 @@ export function parseReport(grid, ym) {
     if (cell(grid, row, 6).trim() !== '○' || start === null || end === null) return;
     entries.set(dayKey(d), {
       start,
-      end: end % (24 * 60),
+      end,
       breakMinutes: minutes(cell(grid, row, 4)) ?? 0,
       summary: cell(grid, row, 7),
     });

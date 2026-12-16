@@ -339,7 +339,7 @@ function finishTyping(field) {
 }
 
 function setTime(key, total) {
-  $(`edit-${key}-hour`).value = String(Math.floor(total / 60) % 24);
+  $(`edit-${key}-hour`).value = String(Math.min(Math.floor(total / 60), key === 'end' ? 29 : 23));
   fillMinutes(MINUTE_FIELDS.find((field) => field.select === `edit-${key}-minute`), total % 60);
 }
 
@@ -434,8 +434,9 @@ $('download-both').addEventListener('click', () => download(['report', 'invoice'
 $('download-report').addEventListener('click', () => download(['report']));
 $('download-invoice').addEventListener('click', () => download(['invoice']));
 
-for (const id of ['edit-start-hour', 'edit-end-hour']) {
-  $(id).replaceChildren(...range(23, 1).map((hour) => new Option(String(hour), String(hour))));
+// 終了は日をまたぐときのために 24 時以降も選べる（29:59 まで。それより後は翌日の記録にする）
+for (const [id, last] of [['edit-start-hour', 23], ['edit-end-hour', 29]]) {
+  $(id).replaceChildren(...range(last, 1).map((hour) => new Option(String(hour), String(hour))));
 }
 for (const field of MINUTE_FIELDS) {
   $(field.select).addEventListener('change', () => {
