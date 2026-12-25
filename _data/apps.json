@@ -18,6 +18,42 @@
     ]
   },
   {
+    "id": "tap-de-don",
+    "name": "タップでドン！発表効果音",
+    "type": "ios",
+    "icon": "🎺",
+    "appStoreUrl": "https://apps.apple.com/jp/app/id6849366094",
+    "description": "「ジャジャン！」「デデン！」「お値段ジャン！」、ファンファーレやドラムロールなど 22 種類の発表音を、ボタンを押すだけで鳴らせるアプリ。クイズや結果発表、プレゼントを渡す場面で使えます。自分で録音した音や手持ちの音声ファイルを「マイボタン」として足せます。",
+    "links": [
+      {
+        "label": "アプリの紹介",
+        "url": "apps/tap-de-don/"
+      },
+      {
+        "label": "プライバシーポリシー",
+        "url": "apps/tap-de-don/privacy-policy.html"
+      }
+    ]
+  },
+  {
+    "id": "ad-earnings-meter",
+    "name": "広告収益メーター",
+    "type": "ios",
+    "icon": "📈",
+    "appStoreUrl": "https://apps.apple.com/jp/app/id6849019531",
+    "description": "AdMob の見積もり収益を、期間ごとの数字と棒グラフ・折れ線グラフで見る軽いアプリ。Google アカウントでログインするだけで、今日・昨日・今月の収益やアプリごとの内訳をすぐ確認できます。",
+    "links": [
+      {
+        "label": "アプリの紹介",
+        "url": "apps/ad-earnings-meter/"
+      },
+      {
+        "label": "プライバシーポリシー",
+        "url": "apps/ad-earnings-meter/privacy-policy.html"
+      }
+    ]
+  },
+  {
     "id": "sticky-memo",
     "name": "スクショ付箋メモ",
     "type": "ios",
