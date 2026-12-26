@@ -31,6 +31,13 @@ markdown: kramdown
 highlighter: rouge
 permalink: /blog/:year/:month/:day/:title/
 
+# 共有カード（OGP）の既定の画像。記事ごとに変えるときはフロントマターに image: を書く。
+defaults:
+  - scope:
+      path: ""
+    values:
+      image: /assets/images/ogp.png
+
 # Plugins
 plugins:
   - jekyll-feed
