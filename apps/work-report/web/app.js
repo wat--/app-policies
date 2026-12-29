@@ -517,9 +517,8 @@ function openInvoiceEditor() {
   for (const key of Object.keys(INVOICE_LINKS)) {
     const isOn = before.links.includes(key);
     invoiceInput(`link-${key}`).checked = isOn;
-    // 報告書側が未入力なら、オンにしても使う値が無い
-    invoiceInput(`link-${key}`).disabled = !isOn && !values[key];
-    invoiceInput(key).readOnly = isOn;
+    // 報告書側が未入力なら、ここで入力できるようにする
+    invoiceInput(key).readOnly = isOn && Boolean(values[key]);
   }
   invoiceInput('hourlyRate').setCustomValidity('');
   $('invoice-edit-title').textContent = `${state.ym.year}年${state.ym.month}月の請求書`;
@@ -530,10 +529,11 @@ function openInvoiceEditor() {
 function toggleLink(key) {
   const isOn = invoiceInput(`link-${key}`).checked;
   const input = invoiceInput(key);
-  input.readOnly = isOn;
+  const value = linkedValues(header(), state.editingInvoice.ym)[key];
+  input.readOnly = isOn && Boolean(value);
   if (isOn) {
     input.dataset.typed = input.value;
-    input.value = linkedValues(header(), state.editingInvoice.ym)[key] || input.value;
+    input.value = value || input.value;
   } else if (input.dataset.typed !== undefined) {
     // オンにする前に入っていた値へ戻す
     input.value = input.dataset.typed;

@@ -324,7 +324,7 @@ export async function renderInvoice(invoice) {
   }
   canvas.text(invoice.clientName, cell(0, 3, y, I.row * 2), { size: 14, align: 'center', shrink: true });
   canvas.text('名前：', cell(4, 4, y + I.row), { size: 9, align: 'right' });
-  canvas.text(invoice.issuerName, cell(5, 6, y, I.row * 2), { size: 12, shrink: true });
+  canvas.text(invoice.issuerName, cell(5, 6, y + I.row), { size: 12, shrink: true });
   y += I.row * 2;
   canvas.text('下記の通り、ご請求申し上げます。', cell(0, 3, y), { size: 10 });
   for (const [label, value] of [['〒', invoice.postalCode], ['住所：', invoice.address1], ['', invoice.address2], ['TEL：', invoice.phone]]) {
