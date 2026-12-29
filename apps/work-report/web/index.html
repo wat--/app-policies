@@ -48,7 +48,7 @@
     <main>
         <section id="welcome">
             <h2>パソコンから報告書と請求書を PDF に</h2>
-            <p>iPhone・iPad アプリ「作業実績」で Google スプレッドシートと連携している記録を読み込み、アプリと同じ体裁の<strong>作業実績報告書</strong>と<strong>請求書</strong>の PDF を出力します。記録の修正もできます。</p>
+            <p>iPhone・iPad アプリ「作業実績」で Google スプレッドシートと連携している記録を読み込み、アプリと同じ体裁の<strong>作業実績報告書</strong>と<strong>請求書</strong>の PDF を出力します。記録と請求書の修正もできます。</p>
             <p><button type="button" id="signin" class="primary">Google でログイン</button></p>
             <ul class="notes">
                 <li>アプリで連携しているのと同じ Google アカウントでログインしてください。</li>
@@ -112,6 +112,8 @@
                     <button type="button" id="download-both" class="primary">PDF を 2 つダウンロード</button>
                     <button type="button" id="download-report">報告書だけ</button>
                     <button type="button" id="download-invoice">請求書だけ</button>
+                    <button type="button" id="edit-header">報告書の見出しを編集</button>
+                    <button type="button" id="edit-invoice">請求書を編集</button>
                 </div>
                 <p id="invoice-note" class="hint" hidden></p>
                 <iframe id="preview" title="PDF のプレビュー"></iframe>
@@ -174,6 +176,134 @@
             <div class="dialog-actions">
                 <button type="submit" value="cancel" formnovalidate>キャンセル</button>
                 <button type="submit" value="save" class="primary">保存</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="header-edit" aria-labelledby="header-edit-title">
+        <form method="dialog" id="header-form">
+            <h1 id="header-edit-title">報告書の見出し</h1>
+            <p class="hint">すべての月の報告書に使います。アプリの設定にも反映されます。空欄の項目は報告書に出しません。</p>
+            <div class="field">
+                <label for="header-title">タイトル</label>
+                <input type="text" id="header-title" name="reportTitle" autocomplete="off" required>
+            </div>
+            <div class="field">
+                <label for="header-project">プロジェクト名</label>
+                <input type="text" id="header-project" name="projectName" autocomplete="off">
+            </div>
+            <div class="field">
+                <label for="header-signature">会社名・氏名</label>
+                <input type="text" id="header-signature" name="signature" autocomplete="off" aria-describedby="header-signature-help">
+                <p class="hint" id="header-signature-help">「会社名・氏名」のように「・」か「_」で区切ると、請求書で会社名と氏名を別々に使えます。</p>
+            </div>
+            <div class="field">
+                <label for="header-notes">注意書き（24 行まで）</label>
+                <textarea id="header-notes" name="notes" rows="6"></textarea>
+            </div>
+            <p id="header-linked" class="hint"></p>
+            <p id="header-error" class="error" role="alert"></p>
+            <div class="dialog-actions">
+                <button type="button" id="header-cancel">キャンセル</button>
+                <button type="submit" id="header-save" class="primary">保存</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="invoice-edit" aria-labelledby="invoice-edit-title">
+        <form method="dialog" id="invoice-form">
+            <h1 id="invoice-edit-title"></h1>
+            <p class="hint">この月の請求書だけを直します。翌月からの請求書にも使う内容は、アプリの「設定」→「請求書」で変えてください。「報告書の…を使う」をオンにした項目は、報告書の見出しを直すと今月分以降の請求書にも反映します。</p>
+            <fieldset class="group">
+                <legend>日付と金額</legend>
+                <div class="field">
+                    <label for="invoice-issueDate">請求日</label>
+                    <input type="date" id="invoice-issueDate" name="issueDate" required>
+                </div>
+                <div class="field">
+                    <label for="invoice-dueDate">振込期日</label>
+                    <input type="date" id="invoice-dueDate" name="dueDate" required>
+                </div>
+                <div class="field">
+                    <label for="invoice-itemName">案件名</label>
+                    <input type="text" id="invoice-itemName" name="itemName" autocomplete="off">
+                    <div class="link">
+                        <input type="checkbox" role="switch" id="link-itemName" name="link-itemName"><label for="link-itemName">報告書のプロジェクト名を使う</label>
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="invoice-hourlyRate">単価（1時間・税込み、円）</label>
+                    <input type="text" id="invoice-hourlyRate" name="hourlyRate" autocomplete="off" inputmode="numeric" required>
+                </div>
+                <div class="field inline">
+                    <input type="checkbox" id="invoice-showsTax" name="showsTax"><label for="invoice-showsTax">うち消費税10%を表示</label>
+                </div>
+            </fieldset>
+            <fieldset class="group">
+                <legend>請求先と請求元</legend>
+                <div class="field">
+                    <label for="invoice-clientName">請求先の会社名・氏名</label>
+                    <input type="text" id="invoice-clientName" name="clientName" autocomplete="off">
+                    <div class="link">
+                        <input type="checkbox" role="switch" id="link-clientName" name="link-clientName"><label for="link-clientName">報告書の会社名を使う</label>
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="invoice-issuerName">請求元の名前</label>
+                    <input type="text" id="invoice-issuerName" name="issuerName" autocomplete="off">
+                    <div class="link">
+                        <input type="checkbox" role="switch" id="link-issuerName" name="link-issuerName"><label for="link-issuerName">報告書の氏名を使う</label>
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="invoice-postalCode">郵便番号</label>
+                    <input type="text" id="invoice-postalCode" name="postalCode" autocomplete="off">
+                </div>
+                <div class="field">
+                    <label for="invoice-address1">住所</label>
+                    <input type="text" id="invoice-address1" name="address1" autocomplete="off">
+                </div>
+                <div class="field">
+                    <label for="invoice-address2">建物名など</label>
+                    <input type="text" id="invoice-address2" name="address2" autocomplete="off">
+                </div>
+                <div class="field">
+                    <label for="invoice-phone">電話番号</label>
+                    <input type="text" id="invoice-phone" name="phone" autocomplete="off">
+                </div>
+            </fieldset>
+            <fieldset class="group">
+                <legend>振込先</legend>
+                <div class="field">
+                    <label for="invoice-bankName">銀行名</label>
+                    <input type="text" id="invoice-bankName" name="bankName" autocomplete="off">
+                </div>
+                <div class="field">
+                    <label for="invoice-branchName">支店名</label>
+                    <input type="text" id="invoice-branchName" name="branchName" autocomplete="off">
+                </div>
+                <div class="field">
+                    <label for="invoice-accountType">種別（普通など）</label>
+                    <input type="text" id="invoice-accountType" name="accountType" autocomplete="off">
+                </div>
+                <div class="field">
+                    <label for="invoice-accountNumber">口座番号</label>
+                    <input type="text" id="invoice-accountNumber" name="accountNumber" autocomplete="off">
+                </div>
+                <div class="field">
+                    <label for="invoice-accountHolder">口座名義</label>
+                    <input type="text" id="invoice-accountHolder" name="accountHolder" autocomplete="off">
+                </div>
+            </fieldset>
+            <div class="field">
+                <label for="invoice-note-text">備考</label>
+                <textarea id="invoice-note-text" name="note" rows="3"></textarea>
+            </div>
+            <p class="hint">数量（作業時間）は、この月の記録から計算します。空欄の項目は請求書に出しません。</p>
+            <p id="invoice-error" class="error" role="alert"></p>
+            <div class="dialog-actions">
+                <button type="button" id="invoice-cancel">キャンセル</button>
+                <button type="submit" id="invoice-save" class="primary">保存</button>
             </div>
         </form>
     </dialog>

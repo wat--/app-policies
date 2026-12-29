@@ -33,7 +33,7 @@ h2 { margin: 0 0 8px; font-size: 1.15rem; }
 .badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 0.8rem; background: var(--accent); color: var(--accent-text); vertical-align: middle; }
 .account { display: flex; gap: 8px; }
 
-button, select, input[type="text"], input[type="time"] {
+button, select, textarea, input[type="text"], input[type="date"], input[type="time"] {
     font: inherit;
     color: inherit;
     padding: 8px 14px;
@@ -120,7 +120,15 @@ dialog h1 { font-size: 1.2rem; margin: 0 0 12px; }
 dialog:modal { overscroll-behavior: contain; }
 dialog::backdrop { background: rgb(0 0 0 / 0.4); overflow: hidden; overscroll-behavior: contain; }
 .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
-dialog input[type="text"] { inline-size: 100%; }
+dialog input[type="text"], dialog textarea { inline-size: 100%; }
+dialog textarea { resize: vertical; }
+#invoice-edit { inline-size: min(680px, 94vw); }
+fieldset.group { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 0 16px; align-items: start; margin-bottom: 16px; }
+fieldset.group legend { font-weight: 600; color: var(--text); }
+.link { display: flex; gap: 8px; align-items: center; min-block-size: 32px; font-size: 0.9rem; }
+dialog input:read-only { background: var(--page); color: var(--muted); }
+#header-form :user-invalid, #invoice-form :user-invalid { border-color: var(--danger); }
+#header-error, #invoice-error { margin: 0; color: var(--danger); font-weight: 600; }
 
 footer { margin-top: 24px; color: var(--muted); font-size: 0.85rem; }
 

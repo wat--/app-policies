@@ -1,7 +1,7 @@
 // 作業実績 Web 版。iPhone・iPad アプリが Google ドライブに作ったスプレッドシートを読み、PDF の出力と記録の修正を行う。
 import {
-  WEEKDAYS_JA, addMonths, cell, dayKey, frequentSummaries, monthDays, monthFromTab, monthKey, pad2,
-  parseHeader, parseInvoice, parseReport, rowOf, rowRange, rowValues, timeText, weekdayIndex, workedMinutes,
+  INVOICE_LINKS, NOTES_ROW_COUNT, WEEKDAYS_JA, addMonths, cell, dayKey, frequentSummaries, headerChanges, invoiceChanges, invoiceFields, linkedValues, monthDays, monthFromTab, monthKey, pad2,
+  parseHeader, parseInvoice, parseReport, rowOf, rowRange, rowValues, setCell, timeText, weekdayIndex, workedMinutes,
 } from './layout.js';
 import { buildInvoice, buildReport, renderInvoice, renderReport } from './pdf.js';
 
@@ -24,11 +24,14 @@ const today = (() => {
 const state = {
   token: null,
   reportId: null,
+  invoiceId: null,
   /** タブ名 → grid（A1 から、表示どおりの文字列） */
   report: new Map(),
   invoice: new Map(),
   ym: { year: today.year, month: today.month },
   editingDay: null,
+  /** 編集中の請求書の月と、開いたときの内容 */
+  editingInvoice: null,
   previewUrl: null,
   previewRun: 0,
 };
@@ -135,6 +138,7 @@ async function load() {
       return;
     }
     state.reportId = reportFile.id;
+    state.invoiceId = invoiceFile?.id ?? null;
     const [report, invoice] = await Promise.all([readAll(reportFile.id), invoiceFile ? readAll(invoiceFile.id) : new Map()]);
     state.report = report;
     state.invoice = invoice;
@@ -243,6 +247,8 @@ async function updatePreview() {
   const invoice = invoiceDocument();
   $('download-invoice').disabled = !invoice;
   $('kind-invoice').disabled = !invoice;
+  $('edit-invoice').disabled = !invoice;
+  $('edit-header').disabled = ![...state.report.keys()].some(monthFromTab);
   if (!invoice && $('kind-invoice').checked) $('kind-report').checked = true;
   $('download-both').textContent = invoice ? 'PDF を 2 つダウンロード' : '報告書の PDF をダウンロード';
   $('invoice-note').hidden = Boolean(invoice);
@@ -421,6 +427,161 @@ async function saveEdit() {
   }
 }
 
+// ---- 報告書の見出しと請求書の修正 ----
+
+/** 変えた項目のセルだけを書く。合計などの数式と、ほかの端末で変えた項目はそのまま残る */
+async function writeCells(spreadsheetId, grids, changesByTab) {
+  const data = changesByTab.flatMap(([tab, changes]) => changes.map(({ name, value }) => ({ range: `'${tab}'!${name}`, values: [[value]] })));
+  if (!data.length) return;
+  await api(`${SHEETS}/${spreadsheetId}/values:batchUpdate`, {
+    method: 'POST',
+    body: JSON.stringify({ valueInputOption: 'USER_ENTERED', data }),
+  });
+  // 読み込み済みの内容にも反映する
+  for (const [tab, changes] of changesByTab) {
+    for (const { name, shown } of changes) setCell(grids.get(tab), name, shown);
+  }
+}
+
+/** 「報告書と同じ」にした項目がある、今月分以降の請求書のタブ（過去の月の請求書は変えない。アプリと同じ） */
+function linkedInvoices() {
+  return [...state.invoice.keys()].filter((tab) => monthFromTab(tab) && tab >= monthKey(today))
+    .map((tab) => ({ tab, ym: monthFromTab(tab), fields: invoiceFields(state.invoice.get(tab), monthFromTab(tab)) }))
+    .filter(({ fields }) => fields.links.length);
+}
+
+function openHeaderEditor() {
+  const current = header();
+  const inputs = $('header-form').elements;
+  $('header-form').reset();
+  inputs.reportTitle.value = current.title;
+  inputs.projectName.value = current.projectName;
+  inputs.signature.value = current.signature;
+  inputs.notes.value = current.notes.join('\n');
+  const linked = Object.keys(INVOICE_LINKS).filter((key) => linkedInvoices().some(({ fields }) => fields.links.includes(key)));
+  $('header-linked').textContent = linked.length ? `今月分以降の請求書の「${linked.map((key) => INVOICE_LINKS[key]).join('」「')}」にも反映します。` : '';
+  $('header-error').textContent = '';
+  $('header-edit').showModal();
+}
+
+async function saveHeader() {
+  const inputs = $('header-form').elements;
+  const notes = inputs.notes.value.split('\n').map((line) => line.trimEnd());
+  while (notes.length && notes.at(-1) === '') notes.pop();
+  if (notes.length > NOTES_ROW_COUNT) {
+    $('header-error').textContent = `注意書きは ${NOTES_ROW_COUNT} 行までにしてください。`;
+    return;
+  }
+  const after = { title: inputs.reportTitle.value.trim(), projectName: inputs.projectName.value.trim(), signature: inputs.signature.value.trim(), notes };
+  if (!after.title) {
+    $('header-error').textContent = 'タイトルを入力してください。';
+    return;
+  }
+  $('header-save').disabled = true;
+  $('header-error').textContent = '';
+  try {
+    // 見出しは、すべての月のタブで同じにしておく（アプリと同じ）
+    const changes = headerChanges(header(), after);
+    await writeCells(state.reportId, state.report, [...state.report.keys()].filter(monthFromTab).map((tab) => [tab, changes]));
+    await writeCells(state.invoiceId, state.invoice, linkedInvoices().map(({ tab, ym, fields }) => {
+      const values = linkedValues(after, ym);
+      const updated = { ...fields };
+      for (const key of fields.links) updated[key] = values[key] || fields[key];
+      return [tab, invoiceChanges(fields, updated)];
+    }));
+    $('header-edit').close();
+    setStatus('報告書の見出しを保存しました。');
+    render();
+  } catch (error) {
+    if (error.message === 'signed out') $('header-edit').close();
+    else $('header-error').textContent = `保存できませんでした。（${error.message}）`;
+  } finally {
+    $('header-save').disabled = false;
+  }
+}
+
+const invoiceInput = (key) => $('invoice-form').elements[key];
+
+function openInvoiceEditor() {
+  const grid = state.invoice.get(monthKey(state.ym));
+  if (!grid) return;
+  const before = invoiceFields(grid, state.ym);
+  state.editingInvoice = { ym: state.ym, before };
+  $('invoice-form').reset();
+  for (const key of Object.keys(INVOICE_LINKS)) delete invoiceInput(key).dataset.typed;
+  for (const [key, value] of Object.entries(before)) {
+    if (key === 'showsTax') invoiceInput(key).checked = value;
+    else if (key !== 'links') invoiceInput(key).value = value;
+  }
+  const values = linkedValues(header(), state.ym);
+  for (const key of Object.keys(INVOICE_LINKS)) {
+    const isOn = before.links.includes(key);
+    invoiceInput(`link-${key}`).checked = isOn;
+    // 報告書側が未入力なら、オンにしても使う値が無い
+    invoiceInput(`link-${key}`).disabled = !isOn && !values[key];
+    invoiceInput(key).readOnly = isOn;
+  }
+  invoiceInput('hourlyRate').setCustomValidity('');
+  $('invoice-edit-title').textContent = `${state.ym.year}年${state.ym.month}月の請求書`;
+  $('invoice-error').textContent = '';
+  $('invoice-edit').showModal();
+}
+
+function toggleLink(key) {
+  const isOn = invoiceInput(`link-${key}`).checked;
+  const input = invoiceInput(key);
+  input.readOnly = isOn;
+  if (isOn) {
+    input.dataset.typed = input.value;
+    input.value = linkedValues(header(), state.editingInvoice.ym)[key] || input.value;
+  } else if (input.dataset.typed !== undefined) {
+    // オンにする前に入っていた値へ戻す
+    input.value = input.dataset.typed;
+    delete input.dataset.typed;
+  }
+}
+
+/** 単価を数字だけにする。全角の数字やカンマが入っていても読む。読めなければ null */
+function typedRate() {
+  const text = invoiceInput('hourlyRate').value.normalize('NFKC').replace(/[,¥\\\s]/g, '');
+  return /^\d{1,9}$/.test(text) ? String(Number(text)) : null;
+}
+
+function checkRate() {
+  const input = invoiceInput('hourlyRate');
+  input.setCustomValidity(input.value.trim() === '' || typedRate() !== null ? '' : '単価は数字で入力してください。');
+}
+
+async function saveInvoice() {
+  const { ym, before } = state.editingInvoice;
+  const after = { links: Object.keys(INVOICE_LINKS).filter((key) => invoiceInput(`link-${key}`).checked) };
+  for (const key of Object.keys(before)) {
+    if (key === 'links') continue;
+    after[key] = key === 'showsTax' ? invoiceInput(key).checked : invoiceInput(key).value.trim();
+  }
+  after.hourlyRate = typedRate();
+  const changes = invoiceChanges(before, after);
+  if (!changes.length) {
+    $('invoice-edit').close();
+    return;
+  }
+  $('invoice-save').disabled = true;
+  $('invoice-error').textContent = '';
+  try {
+    await writeCells(state.invoiceId, state.invoice, [[monthKey(ym), changes]]);
+    $('invoice-edit').close();
+    setStatus('請求書を保存しました。');
+    $('kind-invoice').checked = true;
+    render();
+  } catch (error) {
+    // 入力した内容が消えないよう、画面は開いたままにする
+    if (error.message === 'signed out') $('invoice-edit').close();
+    else $('invoice-error').textContent = `保存できませんでした。（${error.message}）`;
+  } finally {
+    $('invoice-save').disabled = false;
+  }
+}
+
 // ---- 操作 ----
 
 $('signin').addEventListener('click', signIn);
@@ -481,6 +642,28 @@ $('edit').addEventListener('close', () => {
   const action = $('edit').returnValue;
   $('edit').returnValue = '';
   if (action === 'save') saveEdit();
+});
+
+$('edit-header').addEventListener('click', openHeaderEditor);
+$('header-cancel').addEventListener('click', () => $('header-edit').close());
+$('edit-invoice').addEventListener('click', openInvoiceEditor);
+for (const key of Object.keys(INVOICE_LINKS)) invoiceInput(`link-${key}`).addEventListener('change', () => toggleLink(key));
+$('invoice-cancel').addEventListener('click', () => $('invoice-edit').close());
+invoiceInput('hourlyRate').addEventListener('input', () => invoiceInput('hourlyRate').setCustomValidity(''));
+invoiceInput('hourlyRate').addEventListener('change', checkRate);
+for (const id of ['header-form', 'invoice-form']) {
+  $(id).addEventListener('keydown', (event) => {
+    // 日本語入力の変換を確定する Enter で、保存されてしまわないようにする
+    if (event.key === 'Enter' && (event.isComposing || event.keyCode === 229)) event.preventDefault();
+  });
+}
+$('header-form').addEventListener('submit', (event) => {
+  event.preventDefault();
+  if (!$('header-save').disabled) saveHeader();
+});
+$('invoice-form').addEventListener('submit', (event) => {
+  event.preventDefault();
+  if (!$('invoice-save').disabled) saveInvoice();
 });
 
 state.token = savedToken();

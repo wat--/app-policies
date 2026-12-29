@@ -200,6 +200,94 @@ export function rowRange(d, row) {
   return `'${monthKey(d)}'!C${row}:H${row}`;
 }
 
+/** 請求書のうち、編集画面で直せる項目とセル */
+export const INVOICE_CELLS = {
+  issueDate: 'F5', dueDate: 'F14', clientName: 'A6', issuerName: 'F6', postalCode: 'F8', address1: 'F9', address2: 'F10', phone: 'F11',
+  itemName: 'A17', hourlyRate: 'D17', note: 'A26',
+  bankName: 'B29', branchName: 'B30', accountType: 'B31', accountNumber: 'B32', accountHolder: 'B33',
+};
+
+/** 請求書の項目のうち、報告書の見出しをそのまま使えるもの。状態は A35 に書き、アプリと共有する */
+export const INVOICE_LINKS = { clientName: '請求先', issuerName: '名前', itemName: '案件名' };
+const LINKS_PREFIX = '報告書と同じ内容を使う項目：';
+
+function parseLinks(text) {
+  if (!text.startsWith(LINKS_PREFIX)) return [];
+  const labels = text.slice(LINKS_PREFIX.length).split('、').map((label) => label.trim());
+  return Object.keys(INVOICE_LINKS).filter((key) => labels.includes(INVOICE_LINKS[key]));
+}
+
+const linksText = (links) => (links.length ? LINKS_PREFIX + links.map((key) => INVOICE_LINKS[key]).join('、') : '');
+
+/** 「会社名・氏名」を最後の区切りで分ける。区切りが無ければ全体を氏名とみなす（氏名の中の空白では分けない） */
+export function signatureParts(signature) {
+  const text = signature.trim();
+  const index = Math.max(...['_', '＿', '・', '/', '／'].map((separator) => text.lastIndexOf(separator)));
+  return index < 0 ? { company: '', name: text } : { company: text.slice(0, index).trim(), name: text.slice(index + 1).trim() };
+}
+
+/** 「報告書と同じ」にしたときの値。報告書側が未入力なら空 */
+export function linkedValues(header, ym) {
+  const { company, name } = signatureParts(header.signature);
+  const project = header.projectName.trim();
+  return { clientName: company, issuerName: name, itemName: project && `${project}(${ym.year}年${ym.month}月分)` };
+}
+
+/** 編集画面に出す値。日付は "yyyy-MM-dd"、単価は数字だけの文字列 */
+export function invoiceFields(grid, ym) {
+  const record = parseInvoice(grid, ym);
+  const fields = { showsTax: record.showsTax, links: parseLinks(cell(grid, 35, 0).trim()) };
+  for (const [key, name] of Object.entries(INVOICE_CELLS)) {
+    const { row, column } = a1(name);
+    fields[key] = cell(grid, row, column).trim();
+  }
+  return { ...fields, issueDate: dayKey(record.issueDate), dueDate: dayKey(record.dueDate), hourlyRate: String(record.hourlyRate) };
+}
+
+/** 変わった項目だけのセルの一覧。value はシートに入れる値、shown は表示どおりの文字列 */
+export function invoiceChanges(before, after) {
+  const changes = [];
+  for (const [key, name] of Object.entries(INVOICE_CELLS)) {
+    if (before[key] === after[key]) continue;
+    if (key === 'hourlyRate') {
+      changes.push({ name, value: after[key], shown: grouped(Number(after[key])) });
+    } else {
+      const shown = key === 'issueDate' || key === 'dueDate' ? dateText(parseDay(after[key])) : after[key];
+      changes.push({ name, value: literal(shown), shown });
+    }
+  }
+  if (before.showsTax !== after.showsTax) {
+    changes.push({ name: 'E24', value: after.showsTax ? 'うち消費税10%' : '', shown: after.showsTax ? 'うち消費税10%' : '' });
+    // 金額はシート側の数式。PDF の金額はこのページで計算するので、表示の文字列は使わない
+    changes.push({ name: 'F24', value: after.showsTax ? '=ROUNDDOWN(F23/11,0)' : '', shown: '' });
+  }
+  if (linksText(before.links) !== linksText(after.links)) {
+    changes.push({ name: 'A35', value: literal(linksText(after.links)), shown: linksText(after.links) });
+  }
+  return changes;
+}
+
+/** 報告書の見出しのうち、変わった項目だけのセルの一覧。注意書きは、短くなったときに古い行が残らないよう決まった行数ぶん書く */
+export function headerChanges(before, after) {
+  const changes = [];
+  const add = (name, shown) => changes.push({ name, value: literal(shown), shown });
+  if (before.title !== after.title) add('B1', after.title);
+  if (before.projectName !== after.projectName) add('B4', after.projectName && PROJECT_PREFIX + after.projectName);
+  if (before.signature !== after.signature) add('B5', after.signature);
+  if (before.notes.join('\n') !== after.notes.join('\n')) {
+    for (let i = 0; i < NOTES_ROW_COUNT; i++) add(`B${NOTES_FIRST_ROW + i}`, after.notes[i] ?? '');
+  }
+  return changes;
+}
+
+/** 読み込み済みの grid のセルを書き換える */
+export function setCell(grid, name, text) {
+  const { row, column } = a1(name);
+  while (grid.length < row) grid.push([]);
+  while (grid[row - 1].length <= column) grid[row - 1].push('');
+  grid[row - 1][column] = text;
+}
+
 // ---- 金額と表記 ----
 
 /** 3 桁ごとにカンマ */
